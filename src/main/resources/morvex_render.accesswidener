@@ -1,0 +1,8 @@
+accessWidener v2 official
+# 26.x: GuiGraphicsExtractor keeps GuiRenderState in a private final field and Fabric API has no public hook to submit
+# custom GuiElementRenderState. Read via GpuCompat.addElement.
+# PORT-VERIFY: package of GuiRenderState moved to net.minecraft.client.renderer.state.gui in 26.1 (per public 26.1 ports).
+accessible field net/minecraft/client/gui/GuiGraphicsExtractor guiRenderState Lnet/minecraft/client/renderer/state/gui/GuiRenderState;
+
+# 26.3: RenderType.create is package-private; world primitives need a RenderType for their own pipelines.
+accessible method net/minecraft/client/renderer/rendertype/RenderType create (Ljava/lang/String;Lnet/minecraft/client/renderer/rendertype/RenderSetup;)Lnet/minecraft/client/renderer/rendertype/RenderType;

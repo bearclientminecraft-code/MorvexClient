@@ -1,0 +1,56 @@
+plugins {
+    // 26.x is unobfuscated: the plugin id changed and there is no remapping / no mappings dependency.
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+    id 'java'
+}
+
+version = project.mod_version
+group = project.maven_group
+base { archivesName = project.archives_base_name }
+
+repositories { mavenCentral() }
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    // No `mappings` line (game is unobfuscated, Mojang names) and plain `implementation`, not `modImplementation`.
+    implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+}
+
+loom {
+    accessWidenerPath = file("src/main/resources/morvex_render.accesswidener")
+}
+
+processResources {
+    inputs.property "version", project.version
+    filesMatching("fabric.mod.json") { expand "version": project.version }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 25
+    it.options.encoding = 'UTF-8'
+}
+
+java {
+    withSourcesJar()
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+}
+
+// The checks are plain main() programs (selfTest / selfTestClient), so Gradle must not fail
+// because no JUnit test class was discovered.
+tasks.named('test') { failOnNoDiscoveredTests = false }
+
+// Dependency-free checks for the pure core package (no Minecraft needed).
+tasks.register('selfTest', JavaExec) {
+    group = 'verification'
+    classpath = sourceSets.main.output + sourceSets.test.output
+    mainClass = 'dev.morvex.render.core.CoreSelfTest'
+}
+
+// Checks for the client core (modules, settings, binds, config, theme). No Minecraft needed.
+tasks.register('selfTestClient', JavaExec) {
+    group = 'verification'
+    classpath = sourceSets.main.output + sourceSets.test.output
+    mainClass = 'dev.morvex.client.ClientSelfTest'
+}
